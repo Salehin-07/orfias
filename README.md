@@ -29,8 +29,8 @@ Free Render Postgres expires, so use a paid plan (or another `DATABASE_URL`) for
 - Public and private repos both work; images are served through `/media/`.
 - Without these variables uploads go to local disk, which Render wipes on each deploy.
 
-## Static storefront (optional)
-Put the exported static site in `frontend/` (or set `FRONTEND_DIR`). Without it, `/` and `/shop/` show a plain product grid and the seeded products' `/wp-content/...` images will not load.
+## Static storefront
+The site's pages and assets live in `frontend/` (override with `FRONTEND_DIR`). Django serves them and adds the cart script.
 
 ## Notes
 - Delivery: ৳80 inside Dhaka, ৳150 outside (`DELIVERY_CHARGES`; also update labels in `core/models.py` and `checkout.html`).

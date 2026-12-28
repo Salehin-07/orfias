@@ -68,7 +68,9 @@ def storefront(request, path=""):
     if ext == "html":
         html = file.read_text(encoding="utf-8")
         return HttpResponse(html.replace("</body>", '<script src="/static/shop.js"></script></body>'))
-    return FileResponse(file.open("rb"), content_type=mimetypes.guess_type(file.name)[0])
+    response = FileResponse(file.open("rb"), content_type=mimetypes.guess_type(file.name)[0])
+    response["Cache-Control"] = "public, max-age=604800"
+    return response
 
 
 def read_cart(raw):
