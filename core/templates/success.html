@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<div class="box"><h2>Thank you, {{ order.name }}!</h2><p>Order #{{ order.pk }} is placed. Pay <b>৳{{ order.total }}</b> in cash on delivery. We will contact you at {{ order.phone }}.</p><a href="/shop/">Continue shopping</a></div><script>localStorage.removeItem("orfias_cart")</script>{% endblock %}

@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<h2>{% if q is not None and q != "" %}Results for “{{ q }}”{% else %}Shop{% endif %}</h2><div class="grid">{% for p in products %}<a class="box" href="/product/{{ p.slug }}/"><img src="{{ p.image }}" alt=""><br>{{ p.name }}<br>৳{{ p.price }}</a>{% empty %}<p>Nothing found.</p>{% endfor %}</div>{% endblock %}

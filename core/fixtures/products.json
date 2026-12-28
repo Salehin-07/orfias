@@ -1,0 +1,962 @@
+[
+ {
+  "model": "core.product",
+  "pk": 1,
+  "fields": {
+   "name": "অন্যা – Aanya",
+   "slug": "aanya",
+   "category": "Sharee",
+   "price": 2250,
+   "regular_price": null,
+   "stock": 16,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/03/Aanya-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 2,
+  "fields": {
+   "name": "অলকানন্দা – Alkanonda",
+   "slug": "alkanonda",
+   "category": "Sharee",
+   "price": 2450,
+   "regular_price": null,
+   "stock": 13,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Alkanonda-8-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 3,
+  "fields": {
+   "name": "অলোকা – Aloka (শাল)",
+   "slug": "aloka",
+   "category": "Shawl",
+   "price": 1250,
+   "regular_price": null,
+   "stock": 0,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/11/51-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 4,
+  "fields": {
+   "name": "অমরাবতী – Amoraboti",
+   "slug": "amoraboti",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 0,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Amoraboti-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 5,
+  "fields": {
+   "name": "অণিমা – Animaa",
+   "slug": "animaa",
+   "category": "Sharee",
+   "price": 2650,
+   "regular_price": null,
+   "stock": 8,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Animaa-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 6,
+  "fields": {
+   "name": "অনুশ্রী – Anusree",
+   "slug": "anusree",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 17,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/07/Anusree-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 7,
+  "fields": {
+   "name": "অপলা – Apola",
+   "slug": "apola",
+   "category": "Sharee",
+   "price": 1900,
+   "regular_price": null,
+   "stock": 20,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Apola-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 8,
+  "fields": {
+   "name": "বারি – Bari",
+   "slug": "bari",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 4,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Bari-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 9,
+  "fields": {
+   "name": "বেণু – Benu",
+   "slug": "benu",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 0,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Benu-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 10,
+  "fields": {
+   "name": "বিভা – Bibha",
+   "slug": "bibha",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 0,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Bibha-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 11,
+  "fields": {
+   "name": "বিনিতা – Binita",
+   "slug": "binita",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 19,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/05/Binita-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 12,
+  "fields": {
+   "name": "বৈশালী – Boishali",
+   "slug": "boishali",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 9,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/03/Boishali-7-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 13,
+  "fields": {
+   "name": "চারুলতা – Charulata (শাল)",
+   "slug": "charulata",
+   "category": "Shawl",
+   "price": 1250,
+   "regular_price": null,
+   "stock": 12,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/11/%E0%A6%9A%E0%A6%BE%E0%A6%B0%E0%A7%81%E0%A6%B2%E0%A6%A4%E0%A6%BE-Charulata-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 14,
+  "fields": {
+   "name": "চিত্রা – Chitra",
+   "slug": "chitra",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 5,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/03/Chitra-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 15,
+  "fields": {
+   "name": "চন্দ্রাবতী – Chondraboti",
+   "slug": "chondraboti",
+   "category": "Sharee",
+   "price": 1730,
+   "regular_price": null,
+   "stock": 5,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/05/%E0%A6%9A%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%A6%AC%E0%A6%A4%E0%A7%80-Chondraboti-800x1067.jpeg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 16,
+  "fields": {
+   "name": "হিমাদ্রি – Himadri",
+   "slug": "himadri",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 2,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Himadri-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 17,
+  "fields": {
+   "name": "হৈম – Hoimo",
+   "slug": "hoimo",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 19,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Hoimo-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 18,
+  "fields": {
+   "name": "ইন্দু – Indu",
+   "slug": "indu",
+   "category": "Sharee",
+   "price": 2650,
+   "regular_price": null,
+   "stock": 16,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Indu-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 19,
+  "fields": {
+   "name": "ইরা – Ira",
+   "slug": "ira",
+   "category": "Sharee",
+   "price": 2550,
+   "regular_price": null,
+   "stock": 10,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/05/Ira-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 20,
+  "fields": {
+   "name": "কাজল – Kajol",
+   "slug": "kajol",
+   "category": "Sharee",
+   "price": 2550,
+   "regular_price": null,
+   "stock": 14,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Kajol-5-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 21,
+  "fields": {
+   "name": "কমল – Kamol",
+   "slug": "kamol",
+   "category": "ON SALE",
+   "price": 1250,
+   "regular_price": 1750,
+   "stock": 22,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Kamol-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 22,
+  "fields": {
+   "name": "কস্তুরি – Kasturi",
+   "slug": "kasturi",
+   "category": "Sharee",
+   "price": 1850,
+   "regular_price": null,
+   "stock": 9,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/05/Kasturi-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 23,
+  "fields": {
+   "name": "কেতকী – Ketoki",
+   "slug": "ketoki",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 10,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Ketoki-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 24,
+  "fields": {
+   "name": "কমলিনী – Komolini",
+   "slug": "komolini",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 6,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Komolini-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 25,
+  "fields": {
+   "name": "কণা – Kona (শাল)",
+   "slug": "kona",
+   "category": "Shawl",
+   "price": 1250,
+   "regular_price": null,
+   "stock": 11,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/11/%E0%A6%95%E0%A6%A3%E0%A6%BE-Kona-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 26,
+  "fields": {
+   "name": "কঙ্কণ – Kongkon",
+   "slug": "kongkon",
+   "category": "ON SALE",
+   "price": 1390,
+   "regular_price": 1650,
+   "stock": 2,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Kongkon-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 27,
+  "fields": {
+   "name": "কৃতি – Kriti",
+   "slug": "kriti",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 11,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/07/Kriti-9-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 28,
+  "fields": {
+   "name": "কুন্তল – Kuntol",
+   "slug": "kuntol",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 5,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/09/Kuntol-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 29,
+  "fields": {
+   "name": "কুসুম – Kusum",
+   "slug": "kusum",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 2,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Kusum-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 30,
+  "fields": {
+   "name": "মালতী – Maloti",
+   "slug": "maloti",
+   "category": "ON SALE",
+   "price": 1490,
+   "regular_price": 1780,
+   "stock": 0,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Maloti-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 31,
+  "fields": {
+   "name": "মায়াবতী – Mayaboti",
+   "slug": "mayaboti",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 3,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Mayaboti-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 32,
+  "fields": {
+   "name": "মৈথিলী – Moithily",
+   "slug": "moithily",
+   "category": "Sharee",
+   "price": 2050,
+   "regular_price": null,
+   "stock": 18,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Moithily-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 33,
+  "fields": {
+   "name": "মণিমালা – Monimala",
+   "slug": "monimala",
+   "category": "Sharee",
+   "price": 2700,
+   "regular_price": null,
+   "stock": 15,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Monimala-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 34,
+  "fields": {
+   "name": "মৃন্ময়ী – Mrinmoyi",
+   "slug": "mrinmoyi",
+   "category": "Sharee",
+   "price": 2550,
+   "regular_price": null,
+   "stock": 3,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Mrinmoyi-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 35,
+  "fields": {
+   "name": "নন্দিতা – Nandita (শাল)",
+   "slug": "nandita",
+   "category": "Shawl",
+   "price": 1250,
+   "regular_price": null,
+   "stock": 0,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/11/%E0%A6%A8%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A6%BF%E0%A6%A4%E0%A6%BE-Nandita-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 36,
+  "fields": {
+   "name": "নিলাদ্রি – Niladri",
+   "slug": "niladri",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 10,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Niladri-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 37,
+  "fields": {
+   "name": "পদ্মজা – Padmaja",
+   "slug": "padmaja",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 11,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Padmaja-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 38,
+  "fields": {
+   "name": "পাতা – Pata",
+   "slug": "pata",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 13,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Pata-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 39,
+  "fields": {
+   "name": "পিয়ালী – Piyali",
+   "slug": "piyali",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 17,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/10/Piyali-4-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 40,
+  "fields": {
+   "name": "পত্রক – Potrok",
+   "slug": "potrok",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 4,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Potrok-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 41,
+  "fields": {
+   "name": "পৌলমী – Poulomi",
+   "slug": "poulomi",
+   "category": "Sharee",
+   "price": 2650,
+   "regular_price": null,
+   "stock": 1,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Poulomi-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 42,
+  "fields": {
+   "name": "প্রসূন – Proshun",
+   "slug": "proshun",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 8,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/09/Proshun-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 43,
+  "fields": {
+   "name": "পুতি – Puti",
+   "slug": "puti",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 10,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Puti-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 44,
+  "fields": {
+   "name": "রায়া – Raya",
+   "slug": "raya",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 4,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Raya-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 45,
+  "fields": {
+   "name": "রেণু – Renu",
+   "slug": "renu",
+   "category": "Sharee",
+   "price": 2550,
+   "regular_price": null,
+   "stock": 8,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/09/Renu-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 46,
+  "fields": {
+   "name": "রক্তজবা – Roktojoba",
+   "slug": "roktojoba",
+   "category": "Sharee",
+   "price": 2150,
+   "regular_price": null,
+   "stock": 32,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/03/Roktojoba-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 47,
+  "fields": {
+   "name": "রঙ্গন – Rongon",
+   "slug": "rongon",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 5,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/05/Rongon-updated-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 48,
+  "fields": {
+   "name": "রঞ্জনা – Ronjona",
+   "slug": "ronjona",
+   "category": "ON SALE",
+   "price": 1780,
+   "regular_price": 2350,
+   "stock": 5,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Ronjona-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 49,
+  "fields": {
+   "name": "সায়ন্তী – Shayanti (শাল)",
+   "slug": "shayanti",
+   "category": "Shawl",
+   "price": 1250,
+   "regular_price": null,
+   "stock": 2,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/11/%E0%A6%B8%E0%A6%BE%E0%A6%AF%E0%A6%BC%E0%A6%A8%E0%A7%8D%E0%A6%A4%E0%A7%80-Shayanti-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 50,
+  "fields": {
+   "name": "শঙ্খ – Shonkho",
+   "slug": "shonkho",
+   "category": "Sharee",
+   "price": 2250,
+   "regular_price": null,
+   "stock": 12,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Shonkho-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 51,
+  "fields": {
+   "name": "স্বর্ণরেখা – Shornorekha",
+   "slug": "shornorekha",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 9,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Sornorekha-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 52,
+  "fields": {
+   "name": "শুভ্রা – Shubhra",
+   "slug": "shubhra",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 3,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/09/Shubhra-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 53,
+  "fields": {
+   "name": "সুধানিধি – Shudhanidhi",
+   "slug": "shudhanidhi",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 18,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/03/Shudhanidhi-12-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 54,
+  "fields": {
+   "name": "সুরঞ্জনা – Shuronjona",
+   "slug": "shuronjona",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 9,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Suronjona-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 55,
+  "fields": {
+   "name": "শ্যামল – Shyamol",
+   "slug": "shyamol",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 12,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Shyamol-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 56,
+  "fields": {
+   "name": "স্নিগ্ধা – Snigdha",
+   "slug": "snigdha",
+   "category": "Sharee",
+   "price": 2450,
+   "regular_price": null,
+   "stock": 3,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/05/%E0%A6%B8%E0%A7%8D%E0%A6%A8%E0%A6%BF%E0%A6%97%E0%A7%8D%E0%A6%A7%E0%A6%BE-Snigdha-800x1067.jpeg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 57,
+  "fields": {
+   "name": "সুরমা – Surma",
+   "slug": "surma",
+   "category": "Sharee",
+   "price": 2550,
+   "regular_price": null,
+   "stock": 3,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/10/Surma-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 58,
+  "fields": {
+   "name": "তাম্র – Tamro",
+   "slug": "tamro",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 8,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Tamro-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 59,
+  "fields": {
+   "name": "তিমির – Timir",
+   "slug": "timir",
+   "category": "Sharee",
+   "price": 1650,
+   "regular_price": null,
+   "stock": 8,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Timir-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 60,
+  "fields": {
+   "name": "তন্তু – Tontu",
+   "slug": "tontu",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 16,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/02/Tontu-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 61,
+  "fields": {
+   "name": "ঊর্বি – Urbi",
+   "slug": "urbi",
+   "category": "Sharee",
+   "price": 1750,
+   "regular_price": null,
+   "stock": 8,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/05/Urbi-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 62,
+  "fields": {
+   "name": "উর্মি – Urmi",
+   "slug": "urmi",
+   "category": "Sharee",
+   "price": 2150,
+   "regular_price": null,
+   "stock": 15,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2026/07/Urmi-1-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 63,
+  "fields": {
+   "name": "কুমুদ – Kumud",
+   "slug": "কুমুদ-kumud",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 20,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/09/IMG_0367-800x1067.jpg",
+   "active": true
+  }
+ },
+ {
+  "model": "core.product",
+  "pk": 64,
+  "fields": {
+   "name": "মহুয়া – Mohua",
+   "slug": "মহুয়া-mohua",
+   "category": "Sharee",
+   "price": 2350,
+   "regular_price": null,
+   "stock": 8,
+   "upload": "",
+   "image_url": "/wp-content/uploads/2025/12/Mohua-5-800x1067.jpg",
+   "active": true
+  }
+ }
+]

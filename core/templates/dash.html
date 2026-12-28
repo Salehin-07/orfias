@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Dashboard · অর্ফিয়াস{% endblock %}
+{% block nav %}<a href="{% url 'dashboard' %}"><b>Dashboard</b></a><a href="{% url 'orders' %}">Orders</a><a href="{% url 'products' %}">Products</a><a href="/">View shop</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>{% endblock %}

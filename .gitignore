@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Environments and secrets
+.venv/
+.env
+.env.*
+!.env.example
+*.pem
+
+# Local data and generated files
+*.sqlite3
+media/
+staticfiles/
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

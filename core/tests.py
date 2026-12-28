@@ -1,0 +1,57 @@
+import json
+from unittest.mock import patch
+from django.contrib.auth.models import User
+from django.core.files.base import ContentFile
+from django.test import SimpleTestCase, TestCase, override_settings
+from .models import Order, Product
+from .storage import GitHubStorage
+
+
+class ShopTests(TestCase):
+    def setUp(self):
+        self.p = Product.objects.create(name="Test", slug="test", price=500, stock=3)
+        self.data = {"name": "A", "phone": "+8801712345678", "address": "Tangail", "area": "outside"}
+
+    def buy(self, qty):
+        return self.client.post("/checkout/", {**self.data, "cart": json.dumps({"test": qty})})
+
+    def test_order_and_cancel(self):
+        self.assertRedirects(self.buy(2), "/checkout/done/")
+        order = Order.objects.get()
+        self.p.refresh_from_db()
+        self.assertEqual((order.total, self.p.stock), (1150, 1))
+        self.client.force_login(User.objects.create_user("s", password="x", is_staff=True))
+        for _ in range(2):
+            self.client.post(f"/dashboard/orders/{order.pk}/", {"status": "cancelled"})
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.stock, 3)
+        for url in ["/dashboard/", "/dashboard/orders/?q=017", "/dashboard/products/", f"/dashboard/products/{self.p.pk}/", f"/dashboard/orders/{order.pk}/"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_oversell_and_auth(self):
+        self.assertContains(self.buy(9), "only 3 available")
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertEqual(self.client.get("/dashboard/").status_code, 302)
+
+    def test_storefront(self):
+        for url in ["/", "/shop/", "/product/test/", "/?s=te", "/checkout/", "/api/catalog/"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+        self.assertEqual(self.client.get("/README.md").status_code, 404)
+
+    def test_health_and_media_guard(self):
+        self.assertEqual(self.client.get("/healthz/").status_code, 200)
+        for url in ["/media/secret.txt", "/media/products/../x.png", "/media/products/missing.png"]:
+            self.assertEqual(self.client.get(url).status_code, 404, url)
+
+
+@override_settings(GITHUB_STORAGE_REPO="o/r", GITHUB_STORAGE_TOKEN="t", GITHUB_STORAGE_BRANCH="main")
+class GitHubStorageTests(SimpleTestCase):
+    def test_save_and_open(self):
+        with patch("core.storage.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = b"img"
+            storage = GitHubStorage()
+            name = storage.save("products/a.png", ContentFile(b"img"))
+            self.assertRegex(name, r"^products/a-[0-9a-f]{10}\.png$")
+            self.assertEqual(urlopen.call_args[0][0].get_method(), "PUT")
+            self.assertEqual(storage.open(name).read(), b"img")
+            self.assertEqual(storage.url(name), "/media/" + name)

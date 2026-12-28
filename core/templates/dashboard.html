@@ -1,0 +1,2 @@
+{% extends "dash.html" %}{% block body %}<div class="grid">{% for label, value in stats %}<div class="box">{{ label }}<h2>{{ value }}</h2></div>{% endfor %}</div>
+<h3>Recent orders</h3>{% include "_orders.html" %}<h3>Low stock</h3><div class="box">{% for p in low %}<div><a href="{% url 'product_edit' p.pk %}">{{ p.name }}</a>: {{ p.stock }}</div>{% empty %}All stocked.{% endfor %}</div>{% endblock %}

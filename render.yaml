@@ -1,0 +1,35 @@
+databases:
+  - name: orfias-db
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: orfias
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: ./build.sh
+    startCommand: uv run --no-sync gunicorn orfias.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60 --access-logfile -
+    healthCheckPath: /healthz/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: orfias-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "0"
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GITHUB_STORAGE_REPO
+        sync: false
+      - key: GITHUB_STORAGE_TOKEN
+        sync: false
+      - key: GITHUB_STORAGE_BRANCH
+        value: main
