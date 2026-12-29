@@ -1,6 +1,9 @@
 import json
 from io import StringIO
 from unittest.mock import patch
+from urllib.parse import unquote, urljoin, urlparse
+from bs4 import BeautifulSoup
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
 from django.core.management import call_command
@@ -54,6 +57,18 @@ class ShopTests(TestCase):
         new.save()
         self.assertNotContains(self.client.get("/shop/"), "Brand New")
         self.assertEqual(self.client.get("/product/brand-new/").status_code, 404)
+
+    def test_script_and_photo_paths(self):
+        # Production renames shop.js to shop.<hash>.js
+        js = (settings.BASE_DIR / "core/static/shop.js").read_text()
+        self.assertIn(r"replace(/\/static\/[^/]+$/", js)
+        call_command("loaddata", "products", verbosity=0)
+        for url in ["/", "/shop/", "/product-category/sharee/", "/product/aanya/", "/?s=a"]:
+            doc = BeautifulSoup(self.client.get(url).content, "html.parser")
+            for img in doc.select("li.product img"):
+                for src in [img["src"], *(c.split()[0] for c in img.get("srcset", "").split(",") if c.strip())]:
+                    path = unquote(urlparse(urljoin("http://x" + url, src)).path)
+                    self.assertTrue((settings.FRONTEND_DIR / path.lstrip("/")).is_file(), (url, src))
 
     def test_arrange(self):
         b = Product.objects.create(name="B", slug="b", price=1, stock=1)

@@ -59,13 +59,18 @@ def category_url(name):
     return f"/product-category/{slugify(name, allow_unicode=True)}/"
 
 
-def card(p):
+def card(p, up):
+    """`up` leads from the target page back to the site root."""
     own = cards().get(p.slug)
     li = copy.copy(own or next(iter(cards().values())))
     stale = {"instock", "outofstock", "sale", "first", "last"} | ({"product_cat-shawl"} if not own else set())
     li["class"] = [c for c in li["class"] if c not in stale] + ["instock" if p.stock else "outofstock"] + (["sale"] if p.regular_price else [])
     for badge in li.select(".product-out-of-stock, .onsale" if not p.regular_price else ".product-out-of-stock"):
         badge.decompose()
+    for el in li.find_all(True):  # the shop page's photo paths are one level deep
+        for key in ("src", "srcset", "data-src", "data-srcset"):
+            if el.get(key):
+                el[key] = el[key].replace("../", up)
     url = f"/product/{p.slug}/"
     for a in li.select('a[href*="product/"]'):
         a["href"] = url
@@ -92,16 +97,18 @@ def card(p):
     return li
 
 
-def grid(ul, products):
+def grid(ul, products, up):
     if ul:
         ul.clear()
         for p in products:
-            ul.append(card(p))
+            ul.append(card(p, up))
 
 
-def listing(file, products, title=None):
+def listing(file, products, title=None, up=None):
     doc = soup(file)
-    grid(doc.select_one("ul.products"), products)
+    if up is None:
+        up = "../" * file.count("/")  # the page is served at the same depth as its file
+    grid(doc.select_one("ul.products"), products, up)
     fill(doc.select_one(".woocommerce-result-count"), f"Showing all {len(products)} results")
     if title:
         fill(doc.select_one("h1"), title)
@@ -126,7 +133,7 @@ def home(active):
         keep = {slug_of(li) for li in ul.select(":scope > li.product")}
         if n == len(grids) - 1:  # the main grid also gets new products
             keep |= {s for s in by_slug if not has_page("product", s)}
-        grid(ul, [p for s, p in by_slug.items() if s in keep])
+        grid(ul, [p for s, p in by_slug.items() if s in keep], "")
     return render(doc)
 
 
@@ -175,7 +182,7 @@ def product(p, active):
         link.string, link["href"] = p.category, url
         list(crumbs.strings)[-1].replace_with(p.name)
     grid(doc.select_one("section.related ul.products"),
-         [r for r in active if r.category == p.category and r.pk != p.pk][:3])
+         [r for r in active if r.category == p.category and r.pk != p.pk][:3], "../../")
     return render(doc)
 
 
@@ -204,4 +211,4 @@ def page(path):
 
 
 def search(q, products):
-    return listing("shop/index.html", list(products), f"Search results for “{q}”")
+    return listing("shop/index.html", list(products), f"Search results for “{q}”", up="")

@@ -1,6 +1,6 @@
 (() => {
   const KEY = "orfias_cart";
-  const BASE = new URL(document.currentScript.src).pathname.replace(/\/static\/shop\.js$/, "");
+  const BASE = new URL(document.currentScript.src).pathname.replace(/\/static\/[^/]+$/, "");  // the file name is hashed in production
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const save = c => { localStorage.setItem(KEY, JSON.stringify(c)); paint(); };
   const slugOf = url => decodeURIComponent((new URL(url, location.href).pathname.match(/\/product\/([^/]+)/) || [])[1] || "");
