@@ -43,6 +43,13 @@ class ShopTests(TestCase):
         for url in ["/media/secret.txt", "/media/products/../x.png", "/media/products/missing.png"]:
             self.assertEqual(self.client.get(url).status_code, 404, url)
 
+    def test_login_lockout(self):
+        User.objects.create_user("boss", password="right-password", is_staff=True)
+        for _ in range(5):
+            self.client.post("/dashboard/login/", {"username": "boss", "password": "no"})
+        response = self.client.post("/dashboard/login/", {"username": "boss", "password": "right-password"})
+        self.assertEqual(response.status_code, 429)
+
 
 @override_settings(GITHUB_STORAGE_REPO="o/r", GITHUB_STORAGE_TOKEN="t", GITHUB_STORAGE_BRANCH="main")
 class GitHubStorageTests(SimpleTestCase):

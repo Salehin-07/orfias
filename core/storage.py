@@ -40,7 +40,7 @@ class GitHubStorage(Storage):
     def _save(self, name, content):
         content.seek(0)
         self._request("PUT", name, {
-            "message": f"Upload {name}",
+            "message": f"Upload {name} [skip render]",
             "content": base64.b64encode(content.read()).decode(),
             "branch": settings.GITHUB_STORAGE_BRANCH,
         })
@@ -64,7 +64,7 @@ class GitHubStorage(Storage):
             sha = json.loads(self._request("GET", name))["sha"]
         except FileNotFoundError:
             return
-        self._request("DELETE", name, {"message": f"Delete {name}", "sha": sha,
+        self._request("DELETE", name, {"message": f"Delete {name} [skip render]", "sha": sha,
                                        "branch": settings.GITHUB_STORAGE_BRANCH})
 
     def url(self, name):

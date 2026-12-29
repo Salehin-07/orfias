@@ -35,3 +35,5 @@ The site's pages and assets live in `frontend/` (override with `FRONTEND_DIR`). 
 ## Notes
 - Delivery: ৳80 inside Dhaka, ৳150 outside (`DELIVERY_CHARGES`; also update labels in `core/models.py` and `checkout.html`).
 - Cancelling an order returns its stock and is final.
+
+- Five failed logins lock that username and IP for 15 minutes.
