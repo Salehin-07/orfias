@@ -1,0 +1,5 @@
+{% extends "dash.html" %}{% block body %}<h2>Settings</h2><form method="post">{% csrf_token %}{{ form.non_field_errors }}
+<div class="of-card"><h3>Shop</h3>{% for f in general %}<p>{% if f.field.widget.input_type == "checkbox" %}<label>{{ f }} {{ f.label }}</label>{% else %}{{ f.label_tag }}{{ f.errors }}{{ f }}{% endif %}{% if f.help_text %}<span class="of-mu">{{ f.help_text }}</span>{% endif %}</p>{% endfor %}</div>
+<div class="of-card"><h3>Theme colours</h3><div class="of-colours">{% for f in colours %}<p>{{ f.label_tag }}{{ f.errors }}{{ f }}</p>{% endfor %}</div></div>
+<div class="of-save"><button class="of-btn of-block" name="save">Save settings</button></div>
+<p><button class="of-link" name="reset_colours" formnovalidate>Restore the original colours</button></p></form>{% endblock %}

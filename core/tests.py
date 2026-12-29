@@ -11,7 +11,7 @@ from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
-from .models import Order, Product
+from .models import Coupon, Order, Product, SiteSettings
 from .storage import GitHubStorage
 
 
@@ -116,3 +116,69 @@ class GitHubStorageTests(SimpleTestCase):
             self.assertEqual(urlopen.call_args[0][0].get_method(), "PUT")
             self.assertEqual(storage.open(name).read(), b"img")
             self.assertEqual(storage.url(name), "/media/" + name)
+
+
+class DashboardFeatureTests(TestCase):
+    def setUp(self):
+        self.p = Product.objects.create(name="Test", slug="test", price=500, stock=10)
+        self.data = {"name": "A", "phone": "01712345678", "address": "Tangail", "area": "inside"}
+        self.staff = User.objects.create_user("s", password="x", is_staff=True)
+
+    def buy(self, **extra):
+        return self.client.post("/checkout/", {**self.data, "cart": json.dumps({"test": 2}), **extra})
+
+    def test_coupon(self):
+        c = Coupon.objects.create(code="SAVE10", value=10, max_uses=1)
+        preview = self.client.post("/api/coupon/", {"coupon": "save10", "cart": '{"test": 2}'}).json()
+        self.assertEqual(preview["discount"], 100)
+        self.assertRedirects(self.buy(coupon="save10"), "/order-complete/")
+        order = Order.objects.get()
+        self.assertEqual((order.discount, order.total), (100, 980))
+        self.assertContains(self.buy(coupon="SAVE10"), "used up")
+        self.assertContains(self.buy(coupon="NOPE"), "not valid")
+        self.p.refresh_from_db()
+        self.assertEqual((Order.objects.count(), self.p.stock), (1, 8))
+        self.client.force_login(self.staff)
+        self.client.post(f"/dashboard/orders/{order.pk}/", {"status": "cancelled"})
+        c.refresh_from_db()
+        self.assertEqual(c.used, 0)
+
+    def test_free_delivery(self):
+        SiteSettings.objects.create(pk=1, free_delivery_over=1000)
+        self.buy()
+        self.assertEqual(Order.objects.get().total, 1000)
+
+    def test_discount_and_free(self):
+        self.client.force_login(self.staff)
+        url = f"/dashboard/products/{self.p.pk}/"
+        base = {"name": "Test", "slug": "test", "price": 500, "stock": 10, "active": "on"}
+        for extra, expected in [({"discount_type": "percent", "discount_value": 20}, (400, 500)),
+                                ({"discount_type": "free"}, (0, 500)), ({"discount_type": ""}, (500, None))]:
+            self.assertRedirects(self.client.post(url, {**base, **extra}), "/dashboard/products/")
+            self.p.refresh_from_db()
+            self.assertEqual((self.p.price, self.p.regular_price), expected)
+        self.client.post(url, {**base, "discount_type": "free"})
+        for page in ["/shop/", "/product/test/"]:
+            self.assertContains(self.client.get(page), "Free")
+
+    def test_settings_and_theme(self):
+        for url in ["/dashboard/settings/", "/dashboard/coupons/", "/dashboard/coupons/add/"]:
+            self.assertEqual(self.client.get(url).status_code, 302, url)
+        self.client.force_login(self.staff)
+        for url in ["/dashboard/settings/", "/dashboard/coupons/", "/dashboard/coupons/add/"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+        form = {f.name: f.default for f in SiteSettings._meta.fields if f.name not in ("id", "announcement_on", "announcement_link")}
+        form.update(announcement_on="on", announcement_text="Eid sale <now>", primary="#123456", secondary="#00aa00", delivery_inside=60)
+        self.assertRedirects(self.client.post("/dashboard/settings/", form), "/dashboard/settings/")
+        self.client.logout()
+        for url in ["/", "/shop/", "/product/test/", "/contact/", "/checkout/"]:
+            html = self.client.get(url).content.decode()
+            self.assertIn("Eid sale &lt;now&gt;", html, url)
+            self.assertIn("--of-secondary:#00aa00", html, url)
+            self.assertNotIn("#e3983c;", html.lower().replace("var(--of-secondary,#e3983c)", ""), url)
+        self.assertContains(self.client.get("/checkout/"), "৳60")
+        css = self.client.get("/wp-content/plugins/bangla-web-fonts/fonts/solaiman-lipi/font.css")
+        self.assertEqual(css.status_code, 200)
+        self.client.force_login(self.staff)
+        self.client.post("/dashboard/settings/", {"reset_colours": ""})
+        self.assertEqual(SiteSettings.load().primary, "#8a1f2c")

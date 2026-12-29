@@ -44,6 +44,7 @@ def panel(title, body, current, token):
     if current != "login":
         links = [("dashboard", "/dashboard/", "Overview"), ("orders", "/dashboard/orders/", "Orders"),
                  ("products", "/dashboard/products/", "Products"), ("arrange", "/dashboard/products/arrange/", "Arrange"),
+                 ("coupons", "/dashboard/coupons/", "Coupons"), ("settings", "/dashboard/settings/", "Settings"),
                  *links, ("logout", "#of-logout", "Log out")]
         body += f'<form id="of-logout" method="post" action="/dashboard/logout/" hidden><input type="hidden" name="csrfmiddlewaretoken" value="{token}"></form>'
     items = "".join(f'<li class="menu-item{" current-menu-item" if key == current else ""}"><a class="cg-menu-link main-menu-link" href="{url}"><span>{text}</span></a></li>'

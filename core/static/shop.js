@@ -5,7 +5,7 @@
   const save = c => { localStorage.setItem(KEY, JSON.stringify(c)); paint(); };
   const slugOf = url => decodeURIComponent((new URL(url, location.href).pathname.match(/\/product\/([^/]+)/) || [])[1] || "");
   const money = n => "৳" + n.toLocaleString("en-US");
-  let data = {};
+  let data = {}, coupon = null;
 
   function paint() {
     const cart = load();
@@ -59,11 +59,33 @@
       } else info.append(el("div", "of-mu", `Qty: ${q}`));
       row.append(img, info, el("b", "", money(p.price * q))); list.append(row);
     }
-    const area = document.getElementById("id_area"), fee = area && Number(sum.dataset[area.value]);
+    const area = document.getElementById("id_area"), free = Number(sum.dataset.free);
+    const waived = coupon?.free_delivery || (free > 0 && total >= free);
+    const fee = area?.value ? (waived ? 0 : Number(sum.dataset[area.value])) : null;
+    const off = coupon?.discount || 0;
     const line = (a, b, cls) => { const r = el("div", "of-row " + (cls || "")); r.append(el("span", "", a), el("span", "", b)); return r; };
-    sum.replaceChildren(line("Subtotal", money(total)), line("Delivery", fee ? money(fee) : area ? "Select area" : "At checkout"), line("Total", money(total + (fee || 0)), "of-total"));
+    sum.replaceChildren(line("Subtotal", money(total)), ...(off ? [line(`Coupon ${coupon.code}`, "−" + money(off))] : []),
+      line("Delivery", fee !== null ? (fee ? money(fee) : "Free") : area ? "Select area" : "At checkout"), line("Total", money(total - off + (fee || 0)), "of-total"));
     if (area) area.onchange = draw;
   }
+
+  async function applyCoupon() {
+    const input = document.getElementById("id_coupon"), message = document.getElementById("of-coupon-msg");
+    if (!input) return;
+    coupon = null;
+    message.textContent = "";
+    if (input.value.trim()) {
+      const body = new FormData(input.form);
+      try {
+        const reply = await (await fetch(BASE + "/api/coupon/", {method: "POST", body})).json();
+        if (reply.ok) coupon = reply;
+        message.textContent = reply.message;
+      } catch { message.textContent = "Could not check the code. It will be checked when you place the order."; }
+    }
+    draw();
+  }
+  document.getElementById("of-apply")?.addEventListener("click", applyCoupon);
+  document.getElementById("id_coupon")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } });
 
   function add(slug, qty, buy) {
     const p = data[slug], cart = load();
@@ -93,5 +115,6 @@
     data = d;
     paint();
     draw();
+    applyCoupon();
   });
 })();

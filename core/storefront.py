@@ -52,8 +52,17 @@ def price(p):
     def amount(n):
         return ('<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">৳</span>'
                 f"{n:,}</bdi></span>")
+    now = amount(p.price) if p.price else '<span class="amount">Free</span>'
     old = f"<del>{amount(p.regular_price)}</del> " if p.regular_price else ""
-    return fragment(old + (f"<ins>{amount(p.price)}</ins>" if old else amount(p.price)))
+    return fragment(old + (f"<ins>{now}</ins>" if old else now))
+
+
+def badge(p):
+    """Sale label, worked out from the prices."""
+    if not p.price:
+        return "Free"
+    percent = (p.regular_price - p.price) * 100 // p.regular_price if p.regular_price else 0
+    return f"-{percent}%" if percent > 0 else ""
 
 
 def category_url(name):
@@ -66,8 +75,8 @@ def card(p, up):
     li = copy.copy(own or next(iter(cards().values())))
     stale = {"instock", "outofstock", "sale", "first", "last"} | ({"product_cat-shawl"} if not own else set())
     li["class"] = [c for c in li["class"] if c not in stale] + ["instock" if p.stock else "outofstock"] + (["sale"] if p.regular_price else [])
-    for badge in li.select(".product-out-of-stock, .onsale" if not p.regular_price else ".product-out-of-stock"):
-        badge.decompose()
+    for old in li.select(".product-out-of-stock, .onsale"):
+        old.decompose()
     for el in li.find_all(True):  # the shop page's photo paths are one level deep
         for key in ("src", "srcset", "data-src", "data-srcset"):
             if el.get(key):
@@ -88,6 +97,8 @@ def card(p, up):
                 img.attrs.pop(key, None)
         for dots in li.select(".shoptimizer-plp-carousel--pagination"):
             dots.decompose()
+    if label := badge(p):
+        li.select_one("a").insert(0, fragment(f'<span class="onsale">{label}</span>'))
     if not p.stock:
         li.select_one("a").insert(0, fragment('<span class="product-out-of-stock"><em>Out of stock</em></span>'))
     link = li.select_one(".product__categories a")
@@ -145,6 +156,11 @@ def product(p, active):
     fill(doc.title, f"{p.name} – অর্ফিয়াস")
     fill(summary.select_one("h1.product_title"), p.name)
     fill(summary.select_one("p.price"), price(p))
+    # Prices frozen into the static page would go stale
+    for el in doc.select('.prevnext_price, script[type="application/ld+json"], meta[property^="product:price"], .summary .onsale, .woocommerce-product-gallery .onsale'):
+        el.decompose()
+    if label := badge(p):
+        summary.select_one("p.price").insert_before(fragment(f'<span class="onsale">{label}</span>'))
     stock, form = summary.select_one("p.stock"), summary.select_one("form.cart")
     if not stock:
         stock = doc.new_tag("p")

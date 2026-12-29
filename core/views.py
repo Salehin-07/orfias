@@ -16,9 +16,10 @@ from django.utils._os import safe_join
 from django.views.decorators.http import require_POST
 from . import pages
 from . import storefront as store
+from .site import recolour, swaps
 from .speed import tune
-from .forms import CheckoutForm, ProductForm
-from .models import Order, OrderItem, Product
+from .forms import CheckoutForm, CouponForm, ProductForm, SettingsForm
+from .models import Coupon, Order, OrderItem, Product, SiteSettings
 
 logger = logging.getLogger(__name__)
 staff = staff_member_required(login_url="/dashboard/login/")
@@ -85,7 +86,11 @@ def storefront(request, path=""):
     has_webp = ext in ("jpg", "jpeg", "png") and webp.is_file()
     if has_webp and "image/webp" in request.headers.get("Accept", ""):
         file, content_type = webp, "image/webp"
-    response = FileResponse(file.open("rb"), content_type=content_type)
+    site = SiteSettings.load() if ext == "css" else None
+    if site and swaps(site):
+        response = HttpResponse(recolour(file.read_text(encoding="utf-8", errors="replace"), site), content_type=content_type)
+    else:
+        response = FileResponse(file.open("rb"), content_type=content_type)
     response["Cache-Control"] = "public, max-age=604800"
     if has_webp:
         response["Vary"] = "Accept"
@@ -100,8 +105,16 @@ def read_cart(raw):
         return {}
 
 
+def find_coupon(code, subtotal):
+    """(coupon, "") if it can be used, else (None, reason)."""
+    coupon = Coupon.objects.filter(code=code).first()
+    problem = coupon.problem(subtotal) if coupon else "That coupon code is not valid."
+    return (None, problem) if problem else (coupon, "")
+
+
 def checkout(request):
-    form = CheckoutForm(request.POST or None)
+    site = SiteSettings.load()
+    form = CheckoutForm(request.POST or None, site=site)
     if request.method == "POST" and form.is_valid():
         cart = read_cart(request.POST.get("cart"))
         with transaction.atomic():
@@ -112,19 +125,44 @@ def checkout(request):
                     error = f"{p.name if p else slug}: only {p.stock if p else 0} available. Please update your cart."
                     break
                 lines.append((p, qty))
+            subtotal = sum(p.price * n for p, n in lines)
+            coupon, code = None, form.cleaned_data["coupon"]
+            if code and not error:
+                coupon, error = find_coupon(code, subtotal)
+            if coupon:
+                # Conditional update so the last use cannot be taken twice
+                left = Coupon.objects.filter(Q(max_uses=None) | Q(used__lt=F("max_uses")), pk=coupon.pk)
+                if not left.update(used=F("used") + 1):
+                    error = "This coupon has been used up."
             if error:
                 transaction.set_rollback(True)
             else:
                 order = form.save(commit=False)
-                order.subtotal = sum(p.price * n for p, n in lines)
-                order.delivery = settings.DELIVERY_CHARGES[order.area]
+                order.subtotal = subtotal
+                order.delivery = site.charge(order.area, subtotal)
+                if coupon:
+                    order.coupon_code, order.discount = coupon.code, coupon.discount(subtotal)
+                    if coupon.kind == "delivery":
+                        order.delivery = 0
                 order.save()
                 OrderItem.objects.bulk_create(OrderItem(order=order, product=p, name=p.name, price=p.price, quantity=n) for p, n in lines)
         if not error:
             request.session["order"] = order.pk
             return redirect("success")
         form.add_error(None, error)
-    return themed(request, "Checkout", "checkout.html", {"form": form})
+    return themed(request, "Checkout", "checkout.html", {"form": form, "site": site})
+
+
+@require_POST
+def apply_coupon(request):
+    """Preview for the checkout page; the order itself checks the code again."""
+    cart = read_cart(request.POST.get("cart"))
+    subtotal = sum(p.price * cart[p.slug] for p in Product.objects.filter(slug__in=cart, active=True))
+    coupon, problem = find_coupon(request.POST.get("coupon", "").strip().upper(), subtotal)
+    if not coupon:
+        return JsonResponse({"ok": False, "message": problem})
+    return JsonResponse({"ok": True, "code": coupon.code, "discount": coupon.discount(subtotal),
+                         "free_delivery": coupon.kind == "delivery", "message": f"{coupon.code} applied."})
 
 
 def success(request):
@@ -133,7 +171,7 @@ def success(request):
 
 
 def themed(request, title, template, context=None):
-    context = {"charges": settings.DELIVERY_CHARGES, **(context or {})}
+    context = {"site": SiteSettings.load(), **(context or {})}
     return HttpResponse(pages.shell(title, render_to_string(template, context, request)))
 
 
@@ -144,7 +182,7 @@ def cart(request):
 def panel(request, template, context=None, title="Dashboard"):
     body = render_to_string(template, context, request)
     current = request.resolver_match.url_name
-    current = {"order": "orders", "product_add": "products", "product_edit": "products"}.get(current, current)
+    current = {"order": "orders", "product_add": "products", "product_edit": "products", "coupon_add": "coupons", "coupon_edit": "coupons"}.get(current, current)
     return HttpResponse(pages.panel(title, body, current, get_token(request)))
 
 
@@ -168,7 +206,7 @@ def arrange(request):
 
 @staff
 def dashboard(request):
-    done = Order.objects.filter(status="delivered").aggregate(s=Sum("subtotal"))["s"] or 0
+    done = Order.objects.filter(status="delivered").aggregate(s=Sum(F("subtotal") - F("discount")))["s"] or 0
     return panel(request, "dashboard.html", {
         "stats": [("Pending orders", Order.objects.filter(status="pending").count()),
                   ("To ship", Order.objects.filter(status="confirmed").count()), ("Delivered sales", f"৳{done:,}"),
@@ -197,6 +235,8 @@ def order_detail(request, pk):
             if Order.objects.filter(pk=pk).exclude(status="cancelled").update(status=new) and new == "cancelled":
                 for i in order.items.exclude(product=None):
                     Product.objects.filter(pk=i.product_id).update(stock=F("stock") + i.quantity)
+                if order.coupon_code:
+                    Coupon.objects.filter(code=order.coupon_code, used__gt=0).update(used=F("used") - 1)
         messages.success(request, "Status updated.")
         return redirect("order", pk)
     return panel(request, "order.html", {"order": order, "statuses": Order.STATUSES})
@@ -222,3 +262,36 @@ def product_edit(request, pk=None):
             messages.success(request, "Product saved.")
             return redirect("products")
     return panel(request, "product_form.html", {"form": form, "product": product})
+
+
+@staff
+def site_settings(request):
+    if request.method == "POST" and "reset_colours" in request.POST:
+        SiteSettings.objects.filter(pk=1).update(**{n: SiteSettings._meta.get_field(n).default for n in SiteSettings.COLOURS})
+        messages.success(request, "Original colours restored.")
+        return redirect("settings")
+    form = SettingsForm(request.POST or None, instance=SiteSettings.load())
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Settings saved.")
+        return redirect("settings")
+    fields = list(form)
+    return panel(request, "settings.html", {
+        "form": form, "general": [f for f in fields if f.name not in SiteSettings.COLOURS],
+        "colours": [f for f in fields if f.name in SiteSettings.COLOURS]}, "Settings")
+
+
+@staff
+def coupons(request):
+    return panel(request, "coupons.html", {"coupons": Coupon.objects.all()}, "Coupons")
+
+
+@staff
+def coupon_edit(request, pk=None):
+    coupon = get_object_or_404(Coupon, pk=pk) if pk else None
+    form = CouponForm(request.POST or None, instance=coupon)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Coupon saved.")
+        return redirect("coupons")
+    return panel(request, "coupon_form.html", {"form": form, "coupon": coupon}, "Coupon")

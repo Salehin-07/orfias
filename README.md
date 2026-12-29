@@ -2,6 +2,8 @@
 
 Django shop with cash on delivery, a staff dashboard and optional image storage in a GitHub repo.
 
+Needs Python 3.15 (uv installs it) and uv.
+
 ## Local development
     cp .env.example .env        # keep DEBUG=1; delete the GitHub lines to store uploads locally
     uv sync
@@ -41,6 +43,13 @@ Free Render Postgres expires, so use a paid plan (or another `DATABASE_URL`) for
 - Dashboard → **Arrange** sets the order of the product grids.
 - Staff: `manage.py createsuperuser` for the owner. For employees, `/admin/` → Users → Add, then tick **Staff status** (not Superuser).
 
+## Dashboard settings, discounts and coupons
+- **Settings**: announcement bar (text, link, on/off), the top line beside the social icons, delivery charges, free-delivery threshold, Facebook and Instagram links, and theme colours, with a button to restore the original colours. Applied to every page by `core/site.py`.
+- **Discounts**: edit a product and pick *Percent off*, *Taka off* or *Make it free*. Enter the normal price; the sale price is worked out. Delivery is still charged on free products unless it is waived.
+- **Coupons**: percent off, taka off or free delivery, with optional minimum order, use limit and last day. Customers apply the code at checkout.
+- Every staff account can change settings and coupons.
+- The written policy pages are static text. If delivery charges change, edit them in `frontend/` too.
+
 ## Speed
 - The Docker build (`optimize_images.py`) caps storefront photos at 1600px and adds WebP copies. Originals in the repo are untouched, so local development serves them as they are.
 - Text responses are gzipped, images below the fold load lazily (`core/speed.py`), and dashboard uploads are resized.
@@ -49,5 +58,4 @@ Free Render Postgres expires, so use a paid plan (or another `DATABASE_URL`) for
 The site's pages and assets live in `frontend/` (override with `FRONTEND_DIR`). Django serves them and adds the cart script.
 
 ## Notes
-- Delivery: ৳80 inside Dhaka, ৳150 outside (`DELIVERY_CHARGES`; also update labels in `core/models.py` and `checkout.html`).
-- Cancelling an order returns its stock and is final.
+- Cancelling an order returns its stock and is final. It also gives back the coupon use.

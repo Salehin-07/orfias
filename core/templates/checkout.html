@@ -1,4 +1,5 @@
 <div class="of"><ol class="of-steps"><li class="on">1. Cart</li><li class="on">2. Details</li><li>3. Done</li></ol>{% include "_empty.html" %}
 <form method="post" action="{% url 'checkout' %}" id="of-full" class="of-cols" hidden><div class="of-card"><h3>Delivery details</h3>{% csrf_token %}{{ form.non_field_errors }}
-{% for f in form %}<p>{{ f.label_tag }}{{ f.errors }}{{ f }}</p>{% endfor %}<input type="hidden" name="cart" id="of-cart"></div>
-<div class="of-card"><h3>Your order</h3><div id="of-items"></div><div id="of-sum" data-inside="{{ charges.inside }}" data-outside="{{ charges.outside }}"></div><p><b>Payment:</b> Cash on delivery</p><button type="submit" class="of-btn of-block">Place order</button><p><a href="/cart/">← Edit cart</a></p></div></form></div>
+{% for f in form %}{% if f.name != "coupon" %}<p>{{ f.label_tag }}{{ f.errors }}{{ f }}</p>{% endif %}{% endfor %}<input type="hidden" name="cart" id="of-cart"></div>
+<div class="of-card"><h3>Your order</h3><div id="of-items"></div><div id="of-sum" data-inside="{{ site.delivery_inside }}" data-outside="{{ site.delivery_outside }}" data-free="{{ site.free_delivery_over }}"></div>
+<label for="id_coupon">Coupon code</label><div class="of-search">{{ form.coupon }}<button type="button" class="of-btn" id="of-apply">Apply</button></div><p id="of-coupon-msg" class="of-mu" role="status"></p><p><b>Payment:</b> Cash on delivery</p><button type="submit" class="of-btn of-block">Place order</button><p><a href="/cart/">← Edit cart</a></p></div></form></div>

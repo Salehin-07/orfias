@@ -37,6 +37,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "core.speed.CompressText",
+    "core.site.Customise",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -114,5 +115,4 @@ LOGGING = {
 
 LOGIN_URL = "/dashboard/login/"
 LOGIN_REDIRECT_URL = "/dashboard/"
-DELIVERY_CHARGES = {"inside": 80, "outside": 150}
 FRONTEND_DIR = Path(os.environ.get("FRONTEND_DIR") or BASE_DIR / "frontend")
