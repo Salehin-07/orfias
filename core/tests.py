@@ -1,7 +1,9 @@
 import json
+from io import StringIO
 from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
+from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
 from .models import Order, Product
 from .storage import GitHubStorage
@@ -42,6 +44,11 @@ class ShopTests(TestCase):
         self.assertEqual(self.client.get("/healthz/").status_code, 200)
         for url in ["/media/secret.txt", "/media/products/../x.png", "/media/products/missing.png"]:
             self.assertEqual(self.client.get(url).status_code, 404, url)
+
+    def test_weak_admin_password_does_not_stop_deploy(self):
+        with patch.dict("os.environ", {"ADMIN_USERNAME": "boss", "ADMIN_PASSWORD": "1234"}):
+            call_command("bootstrap", stdout=StringIO(), stderr=StringIO())
+        self.assertFalse(User.objects.filter(username="boss").exists())
 
 
 @override_settings(GITHUB_STORAGE_REPO="o/r", GITHUB_STORAGE_TOKEN="t", GITHUB_STORAGE_BRANCH="main")
