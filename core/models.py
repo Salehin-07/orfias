@@ -10,10 +10,11 @@ class Product(models.Model):
     stock = models.PositiveIntegerField(default=0)
     upload = models.ImageField("Image", upload_to="products/", blank=True)
     image_url = models.CharField(max_length=500, blank=True, editable=False)
+    position = models.PositiveIntegerField(default=0, editable=False)
     active = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["position", "-id"]  # new products (position 0) come first
 
     def __str__(self):
         return self.name
@@ -27,6 +28,7 @@ class Order(models.Model):
     STATUSES = [(s, s.title()) for s in ("pending", "confirmed", "shipped", "delivered", "cancelled")]
     name = models.CharField(max_length=100)
     phone = models.CharField(max_length=14)
+    email = models.EmailField(blank=True)
     address = models.TextField(max_length=500)
     area = models.CharField(max_length=7, choices=[("inside", "Inside Dhaka City (৳80)"), ("outside", "Outside Dhaka City (৳150)")])
     note = models.TextField(max_length=500, blank=True)

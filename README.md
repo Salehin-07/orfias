@@ -35,6 +35,11 @@ Free Render Postgres expires, so use a paid plan (or another `DATABASE_URL`) for
 - Public and private repos both work; images are served through `/media/`.
 - Without these variables uploads go to local disk, which Render wipes on each deploy.
 
+## Shop flow and dashboard
+- `/cart/` → `/checkout/` → `/order-complete/`, inside the storefront header and footer (`core/pages.py`, `core/static/shop.css`). Email is optional; no mail is sent.
+- Dashboard → **Arrange** sets the order of the home, shop and category grids.
+- Staff: `manage.py createsuperuser` for the owner. For employees, `/admin/` → Users → Add, then tick **Staff status** (not Superuser).
+
 ## Static storefront
 The site's pages and assets live in `frontend/` (override with `FRONTEND_DIR`). Django serves them and adds the cart script.
 

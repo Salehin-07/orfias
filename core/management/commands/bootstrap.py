@@ -1,5 +1,8 @@
 import os
+from urllib.parse import unquote
 
+from bs4 import BeautifulSoup
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -15,6 +18,12 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if not Product.objects.exists():
             call_command("loaddata", "products")
+        shop = settings.FRONTEND_DIR / "shop/index.html"
+        if shop.is_file() and not Product.objects.exclude(position=0).exists():  # start from the shop page's order
+            items = BeautifulSoup(shop.read_text(encoding="utf-8"), "html.parser").select("ul.products > li.product")
+            for n, li in enumerate(items, 1):
+                slug = unquote(li.select_one('a[href*="product/"]')["href"].split("product/")[1].split("/")[0])
+                Product.objects.filter(slug=slug).update(position=n)
         name, password = os.environ.get("ADMIN_USERNAME"), os.environ.get("ADMIN_PASSWORD")
         if name and password and not User.objects.filter(username=name).exists():
             try:

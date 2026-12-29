@@ -2,13 +2,18 @@ import json, logging, mimetypes, posixpath
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.views import LoginView
 from django.core.files.storage import default_storage
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import F, Q, Sum
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect, JsonResponse
+from django.middleware.csrf import get_token
+from django.template.loader import render_to_string
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils._os import safe_join
 from django.views.decorators.http import require_POST
+from . import pages
 from .forms import CheckoutForm, ProductForm
 from .models import Order, OrderItem, Product
 
@@ -39,7 +44,7 @@ def media(request, path):
 
 def catalog(request):
     return JsonResponse({p.slug: {"name": p.name, "price": p.price, "regular": p.regular_price,
-                                  "stock": p.stock if p.active else 0, "image": p.image}
+                                  "stock": p.stock if p.active else 0, "image": p.image, "position": p.position}
                          for p in Product.objects.all()})
 
 
@@ -47,7 +52,7 @@ def storefront(request, path=""):
     q = request.GET.get("s")
     if q is not None:
         found = Product.objects.filter(Q(name__icontains=q) | Q(category__icontains=q), active=True)
-        return render(request, "search.html", {"products": found, "q": q})
+        return themed(request, "Search results", "search.html", {"products": found, "q": q})
     if any(part.startswith(".") for part in path.split("/")):
         raise Http404
     file = settings.FRONTEND_DIR / safe_join(str(settings.FRONTEND_DIR), path)
@@ -59,11 +64,11 @@ def storefront(request, path=""):
     if not file.is_file() or ext not in WEB:
         # Without a static storefront, the home and shop pages list the products
         if path in ("", "shop/"):
-            return render(request, "search.html", {"products": Product.objects.filter(active=True)})
+            return themed(request, "Shop", "search.html", {"products": Product.objects.filter(active=True)})
         # Products added from the dashboard have no static page
         if path.startswith("product/"):
             p = get_object_or_404(Product, slug=path.split("/")[1], active=True)
-            return render(request, "product.html", {"p": p})
+            return themed(request, p.name, "product.html", {"p": p})
         raise Http404
     if ext == "html":
         html = file.read_text(encoding="utf-8")
@@ -105,20 +110,54 @@ def checkout(request):
             request.session["order"] = order.pk
             return redirect("success")
         form.add_error(None, error)
-    return render(request, "checkout.html", {"form": form})
+    return themed(request, "Checkout", "checkout.html", {"form": form})
 
 
 def success(request):
     order = get_object_or_404(Order, pk=request.session.get("order"))
-    return render(request, "success.html", {"order": order})
+    return themed(request, "Order confirmed", "success.html", {"order": order})
+
+
+def themed(request, title, template, context=None):
+    context = {"charges": settings.DELIVERY_CHARGES, **(context or {})}
+    return HttpResponse(pages.shell(title, render_to_string(template, context, request)))
+
+
+def cart(request):
+    return themed(request, "Your cart", "cart.html")
+
+
+def panel(request, template, context=None, title="Dashboard"):
+    body = render_to_string(template, context, request)
+    current = request.resolver_match.url_name
+    current = {"order": "orders", "product_add": "products", "product_edit": "products"}.get(current, current)
+    return HttpResponse(pages.panel(title, body, current, get_token(request)))
+
+
+class Login(LoginView):
+    def render_to_response(self, context, **kwargs):
+        return panel(self.request, "login.html", context, "Staff login")
+
+
+@staff
+def arrange(request):
+    if request.method == "POST":
+        ids = list(dict.fromkeys(int(i) for i in request.POST.get("order", "").split(",") if i.isdecimal()))
+        found = Product.objects.in_bulk(ids)
+        for n, pk in enumerate((i for i in ids if i in found), 1):
+            found[pk].position = n
+        Product.objects.bulk_update(found.values(), ["position"])
+        messages.success(request, "Shop order saved.")
+        return redirect("arrange")
+    return panel(request, "arrange.html", {"products": Product.objects.all()}, "Arrange products")
 
 
 @staff
 def dashboard(request):
     done = Order.objects.filter(status="delivered").aggregate(s=Sum("subtotal"))["s"] or 0
-    return render(request, "dashboard.html", {
+    return panel(request, "dashboard.html", {
         "stats": [("Pending orders", Order.objects.filter(status="pending").count()),
-                  ("All orders", Order.objects.count()), ("Delivered sales", f"৳{done:,}"),
+                  ("To ship", Order.objects.filter(status="confirmed").count()), ("Delivered sales", f"৳{done:,}"),
                   ("Out of stock", Product.objects.filter(stock=0, active=True).count())],
         "orders": Order.objects.all()[:10],
         "low": Product.objects.filter(stock__lte=2, active=True).order_by("stock")})
@@ -128,10 +167,10 @@ def dashboard(request):
 def orders(request):
     qs, q, status = Order.objects.all(), request.GET.get("q", "").strip(), request.GET.get("status", "")
     if q:
-        qs = qs.filter(Q(phone__icontains=q) | Q(name__icontains=q) | Q(pk=int(q) if q.isdecimal() and len(q) < 10 else 0))
+        qs = qs.filter(Q(phone__icontains=q) | Q(email__icontains=q) | Q(name__icontains=q) | Q(pk=int(q) if q.isdecimal() and len(q) < 10 else 0))
     if status:
         qs = qs.filter(status=status)
-    return render(request, "orders.html", {"orders": qs[:200], "statuses": Order.STATUSES, "q": q, "status": status})
+    return panel(request, "orders.html", {"orders": Paginator(qs, 25).get_page(request.GET.get("page")), "statuses": Order.STATUSES, "q": q, "status": status})
 
 
 @staff
@@ -146,13 +185,13 @@ def order_detail(request, pk):
                     Product.objects.filter(pk=i.product_id).update(stock=F("stock") + i.quantity)
         messages.success(request, "Status updated.")
         return redirect("order", pk)
-    return render(request, "order.html", {"order": order, "statuses": Order.STATUSES})
+    return panel(request, "order.html", {"order": order, "statuses": Order.STATUSES})
 
 
 @staff
 def products(request):
     q = request.GET.get("q", "")
-    return render(request, "products.html", {"products": Product.objects.filter(name__icontains=q), "q": q})
+    return panel(request, "products.html", {"products": Paginator(Product.objects.filter(name__icontains=q), 25).get_page(request.GET.get("page")), "q": q})
 
 
 @staff
@@ -168,4 +207,4 @@ def product_edit(request, pk=None):
         else:
             messages.success(request, "Product saved.")
             return redirect("products")
-    return render(request, "product_form.html", {"form": form, "product": product})
+    return panel(request, "product_form.html", {"form": form, "product": product})

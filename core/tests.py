@@ -18,7 +18,7 @@ class ShopTests(TestCase):
         return self.client.post("/checkout/", {**self.data, "cart": json.dumps({"test": qty})})
 
     def test_order_and_cancel(self):
-        self.assertRedirects(self.buy(2), "/checkout/done/")
+        self.assertRedirects(self.buy(2), "/order-complete/")
         order = Order.objects.get()
         self.p.refresh_from_db()
         self.assertEqual((order.total, self.p.stock), (1150, 1))
@@ -27,7 +27,7 @@ class ShopTests(TestCase):
             self.client.post(f"/dashboard/orders/{order.pk}/", {"status": "cancelled"})
         self.p.refresh_from_db()
         self.assertEqual(self.p.stock, 3)
-        for url in ["/dashboard/", "/dashboard/orders/?q=017", "/dashboard/products/", f"/dashboard/products/{self.p.pk}/", f"/dashboard/orders/{order.pk}/"]:
+        for url in ["/dashboard/", "/dashboard/orders/?q=017", "/dashboard/products/", "/dashboard/products/arrange/", "/dashboard/products/add/", f"/dashboard/products/{self.p.pk}/", f"/dashboard/orders/{order.pk}/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
     def test_oversell_and_auth(self):
@@ -36,9 +36,15 @@ class ShopTests(TestCase):
         self.assertEqual(self.client.get("/dashboard/").status_code, 302)
 
     def test_storefront(self):
-        for url in ["/", "/shop/", "/product/test/", "/?s=te", "/checkout/", "/api/catalog/"]:
+        for url in ["/", "/shop/", "/product/test/", "/?s=te", "/checkout/", "/cart/", "/api/catalog/", "/dashboard/login/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertEqual(self.client.get("/README.md").status_code, 404)
+
+    def test_arrange(self):
+        b = Product.objects.create(name="B", slug="b", price=1, stock=1)
+        self.client.force_login(User.objects.create_user("s", password="x", is_staff=True))
+        self.client.post("/dashboard/products/arrange/", {"order": f"{self.p.pk},{b.pk}"})
+        self.assertEqual(list(Product.objects.all()), [self.p, b])
 
     def test_health_and_media_guard(self):
         self.assertEqual(self.client.get("/healthz/").status_code, 200)

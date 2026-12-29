@@ -1,8 +1,1 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}অর্ফিয়াস{% endblock %}</title><style>
-body{font:15px/1.6 system-ui,sans-serif;margin:0;background:#faf8f5;color:#222}nav{display:flex;gap:16px;flex-wrap:wrap;padding:12px 16px;background:#222;align-items:center}nav a,nav button{color:#fff;background:none;border:0;padding:0;font:inherit;text-decoration:none;cursor:pointer}
-main{max-width:960px;margin:auto;padding:16px}a{color:#8a3b12}.box{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #eee}img{max-width:100%}
-input:not([type=checkbox]),select,textarea{width:100%;box-sizing:border-box;padding:9px;font:inherit;border:1px solid #bbb;border-radius:6px}.btn{background:#222;color:#fff;border:0;border-radius:6px;padding:10px 18px;font:inherit;cursor:pointer}.errorlist{color:#b00020}
-</style></head><body><nav>{% block nav %}<a href="/"><b>অর্ফিয়াস</b></a><a href="/shop/">Shop</a><a href="/checkout/">Cart</a>{% endblock %}</nav>
-<main>{% for m in messages %}<p class="box">{{ m }}</p>{% endfor %}{% block body %}{% endblock %}</main></body></html>
+<div class="of of-panel">{% for m in messages %}<p class="of-card delivered" role="status">{{ m }}</p>{% endfor %}{% block body %}{% endblock %}</div>

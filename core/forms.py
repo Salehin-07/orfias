@@ -6,7 +6,7 @@ from .models import Order, Product
 class CheckoutForm(forms.ModelForm):
     class Meta:
         model = Order
-        fields = ["name", "phone", "address", "area", "note"]
+        fields = ["name", "phone", "email", "address", "area", "note"]
 
     def clean_phone(self):
         phone = re.sub(r"[\s-]", "", self.cleaned_data["phone"])

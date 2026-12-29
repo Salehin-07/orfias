@@ -1,0 +1,18 @@
+{% extends "dash.html" %}{% block body %}<h2>Arrange products</h2><p class="of-mu">Top of this list shows first in the shop. Drag, use the arrows, or type a position, then save.</p>
+<form method="post" id="arr">{% csrf_token %}<input type="hidden" name="order" id="order"><ol id="list" class="of-card of-sort">{% for p in products %}<li draggable="true" data-id="{{ p.pk }}"><input type="number" min="1" aria-label="Position"><img src="{{ p.image }}" alt="" loading="lazy"><span>{{ p.name }}</span><button type="button" data-move="-1" aria-label="Move up">↑</button><button type="button" data-move="1" aria-label="Move down">↓</button></li>{% endfor %}</ol><div class="of-save"><button class="of-btn of-block">Save order</button></div></form>
+<script>
+(() => {
+  const list = document.getElementById("list");
+  let dragged;
+  const items = () => [...list.children];
+  const sync = () => items().forEach((li, i) => li.querySelector("input").value = i + 1);
+  const place = (li, i) => { li.remove(); list.insertBefore(li, list.children[Math.max(0, i)] || null); sync(); };
+  list.onclick = e => { const b = e.target.closest("[data-move]"); if (b) { const li = b.parentNode; place(li, items().indexOf(li) + Number(b.dataset.move)); } };
+  list.onchange = e => place(e.target.parentNode, (parseInt(e.target.value) || 1) - 1);
+  list.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } };
+  list.ondragstart = e => { dragged = e.target.closest("li"); e.dataTransfer.setData("text", ""); };
+  list.ondragover = e => { e.preventDefault(); const li = e.target.closest("li"); if (li && dragged && li !== dragged) place(dragged, items().indexOf(li)); };
+  document.getElementById("arr").onsubmit = () => document.getElementById("order").value = items().map(li => li.dataset.id).join();
+  sync();
+})();
+</script>{% endblock %}
