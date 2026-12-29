@@ -1,9 +1,12 @@
 import json
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
 from urllib.parse import unquote, urljoin, urlparse
 from bs4 import BeautifulSoup
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
+from .forms import ProductForm
 from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
 from django.core.management import call_command
@@ -69,6 +72,17 @@ class ShopTests(TestCase):
                 for src in [img["src"], *(c.split()[0] for c in img.get("srcset", "").split(",") if c.strip())]:
                     path = unquote(urlparse(urljoin("http://x" + url, src)).path)
                     self.assertTrue((settings.FRONTEND_DIR / path.lstrip("/")).is_file(), (url, src))
+
+    def test_speed(self):
+        r = self.client.get("/shop/", headers={"accept-encoding": "gzip"})
+        self.assertEqual(r["Content-Encoding"], "gzip")
+        self.assertContains(self.client.get("/"), 'loading="lazy"')
+        photo = BytesIO()
+        Image.new("RGB", (3000, 4000)).save(photo, "PNG")
+        form = ProductForm({"name": "Big", "slug": "big", "price": 1, "stock": 1},
+                           {"upload": SimpleUploadedFile("big.png", photo.getvalue(), "image/png")})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(Image.open(form.cleaned_data["upload"]).size, (1200, 1600))
 
     def test_arrange(self):
         b = Product.objects.create(name="B", slug="b", price=1, stock=1)

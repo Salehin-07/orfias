@@ -16,6 +16,7 @@ from django.utils._os import safe_join
 from django.views.decorators.http import require_POST
 from . import pages
 from . import storefront as store
+from .speed import tune
 from .forms import CheckoutForm, ProductForm
 from .models import Order, OrderItem, Product
 
@@ -76,11 +77,18 @@ def storefront(request, path=""):
         if not file.is_file():
             raise Http404
         html = file.read_text(encoding="utf-8")
-        return HttpResponse(html.replace("</body>", f'<script src="{static("shop.js")}"></script></body>'))
+        return HttpResponse(tune(html).replace("</body>", f'<script src="{static("shop.js")}"></script></body>'))
     if ext not in WEB or not file.is_file():
         raise Http404
-    response = FileResponse(file.open("rb"), content_type=mimetypes.guess_type(file.name)[0])
+    content_type = mimetypes.guess_type(file.name)[0]
+    webp = file.with_name(file.name + ".webp")  # made at build time
+    has_webp = ext in ("jpg", "jpeg", "png") and webp.is_file()
+    if has_webp and "image/webp" in request.headers.get("Accept", ""):
+        file, content_type = webp, "image/webp"
+    response = FileResponse(file.open("rb"), content_type=content_type)
     response["Cache-Control"] = "public, max-age=604800"
+    if has_webp:
+        response["Vary"] = "Accept"
     return response
 
 

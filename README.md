@@ -41,6 +41,10 @@ Free Render Postgres expires, so use a paid plan (or another `DATABASE_URL`) for
 - Dashboard → **Arrange** sets the order of the product grids.
 - Staff: `manage.py createsuperuser` for the owner. For employees, `/admin/` → Users → Add, then tick **Staff status** (not Superuser).
 
+## Speed
+- The Docker build (`optimize_images.py`) caps storefront photos at 1600px and adds WebP copies. Originals in the repo are untouched, so local development serves them as they are.
+- Text responses are gzipped, images below the fold load lazily (`core/speed.py`), and dashboard uploads are resized.
+
 ## Static storefront
 The site's pages and assets live in `frontend/` (override with `FRONTEND_DIR`). Django serves them and adds the cart script.
 

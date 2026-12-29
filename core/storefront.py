@@ -9,6 +9,7 @@ from django.templatetags.static import static
 from django.utils.text import slugify
 
 from .models import Product
+from .speed import tune
 
 GRID_ITEM = "ul.products > li.product"
 
@@ -34,7 +35,7 @@ def cards():
 
 def render(doc):
     doc.body.append(doc.new_tag("script", src=static("shop.js")))
-    return str(doc)
+    return tune(str(doc))
 
 
 def fill(el, content):
