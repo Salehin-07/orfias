@@ -12,9 +12,15 @@ Django shop with cash on delivery, a staff dashboard and optional image storage 
 Tests: `DEBUG=1 uv run manage.py test core`
 
 ## Deploy on Render
-1. Dashboard → **New → Blueprint** → pick this repo. `render.yaml` creates the web service and Postgres.
+**Recommended: Blueprint.** It creates the web service and Postgres from `render.yaml`.
+
+1. Dashboard → **New → Blueprint** → pick this repo.
 2. Enter `ADMIN_USERNAME`, a strong `ADMIN_PASSWORD`, and the storage variables below.
 3. Open `/dashboard/`. For a custom domain, add it to `ALLOWED_HOSTS` and `https://domain` to `CSRF_TRUSTED_ORIGINS`.
+
+**Or: New → Web Service.** Render detects the `Dockerfile` but ignores `render.yaml`,
+so create a Postgres database yourself and set `DATABASE_URL`, `SECRET_KEY`
+(a long random string), `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
 
 Free Render Postgres expires, so use a paid plan (or another `DATABASE_URL`) for real orders.
 

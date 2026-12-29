@@ -6,15 +6,11 @@ databases:
 services:
   - type: web
     name: orfias
-    runtime: python
+    runtime: docker
     plan: free
     region: singapore
-    buildCommand: ./build.sh
-    startCommand: uv run --no-sync gunicorn orfias.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60 --access-logfile -
     healthCheckPath: /healthz/
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.14.0"
       - key: DATABASE_URL
         fromDatabase:
           name: orfias-db
