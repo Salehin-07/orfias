@@ -5,8 +5,6 @@
   const save = c => { localStorage.setItem(KEY, JSON.stringify(c)); paint(); };
   const slugOf = url => decodeURIComponent((new URL(url, location.href).pathname.match(/\/product\/([^/]+)/) || [])[1] || "");
   const money = n => "৳" + n.toLocaleString("en-US");
-  const amount = n => `<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">৳</span>${n.toLocaleString("en-US")}</bdi></span>`;
-  const price = p => p.regular ? `<del>${amount(p.regular)}</del> <ins>${amount(p.price)}</ins>` : amount(p.price);
   let data = {};
 
   function paint() {
@@ -67,27 +65,18 @@
     if (area) area.onchange = draw;
   }
 
-  // The shop order set on the dashboard's Arrange page
-  function arrange() {
-    document.querySelectorAll("ul.products").forEach(ul => {
-      const pos = li => data[slugOf(li.querySelector('a[href*="product/"]')?.href || "/")]?.position ?? 1e9;
-      [...ul.querySelectorAll(":scope > li.product")].sort((a, b) => pos(a) - pos(b)).forEach(li => {
-        li.classList.remove("first", "last"); ul.append(li);
-      });
-    });
-  }
-
-  function add(slug, qty) {
+  function add(slug, qty, buy) {
     const p = data[slug], cart = load();
     if (!p || p.stock < 1) return alert("Sorry, this product is out of stock.");
     cart[slug] = Math.min((cart[slug] || 0) + qty, p.stock);
     save(cart);
-    toast(`${p.name} added to cart`);
+    if (buy) location.href = BASE + "/checkout/";
+    else toast(`${p.name} added to cart`);
   }
 
   // Capture phase, so the old WooCommerce handlers never run
   addEventListener("click", e => {
-    const t = e.target.closest(".cart-contents, .add_to_cart_button, .single_add_to_cart_button");
+    const t = e.target.closest(".cart-contents, .add_to_cart_button, .single_add_to_cart_button, .dp-buy-now");
     if (!t) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (t.matches(".cart-contents")) return void (location.href = BASE + "/cart/");
@@ -96,27 +85,12 @@
       return link && add(slugOf(link.href), 1);
     }
     const qty = t.closest("form")?.querySelector("input.qty");
-    add(slugOf(location.href), Math.max(1, parseInt(qty?.value) || 1));
+    const box = qty || document.querySelector("form.cart input.qty");
+    add(slugOf(location.href), Math.max(1, parseInt(box?.value) || 1), t.matches(".dp-buy-now"));
   }, true);
 
   fetch(BASE + "/api/catalog/").then(r => r.json()).then(d => {
     data = d;
-    document.querySelectorAll("li.product").forEach(li => {
-      const p = d[slugOf(li.querySelector('a[href*="product/"]')?.href || "/")];
-      const el = li.querySelector(".price");
-      if (p && el) el.innerHTML = price(p);
-    });
-    const p = d[slugOf(location.href)];
-    if (p) {
-      document.querySelectorAll(".summary p.price").forEach(e => e.innerHTML = price(p));
-      document.querySelectorAll(".summary p.stock").forEach(e => {
-        e.textContent = p.stock ? `${p.stock} in stock` : "Out of stock";
-        e.className = "stock " + (p.stock ? "in-stock" : "out-of-stock");
-      });
-      document.querySelectorAll("form.cart input.qty").forEach(e => e.max = p.stock);
-      document.querySelectorAll(".single_add_to_cart_button").forEach(e => e.disabled = !p.stock);
-    }
-    arrange();
     paint();
     draw();
   });

@@ -37,7 +37,8 @@ Free Render Postgres expires, so use a paid plan (or another `DATABASE_URL`) for
 
 ## Shop flow and dashboard
 - `/cart/` → `/checkout/` → `/order-complete/`, inside the storefront header and footer (`core/pages.py`, `core/static/shop.css`). Email is optional; no mail is sent.
-- Dashboard → **Arrange** sets the order of the home, shop and category grids.
+- Home, shop, category, search and product pages are built from the database (`core/storefront.py`) on the static design, so additions and edits show there. A new category gets `/product-category/<name>/`, but no menu link. Home keeps the designed featured picks.
+- Dashboard → **Arrange** sets the order of the product grids.
 - Staff: `manage.py createsuperuser` for the owner. For employees, `/admin/` → Users → Add, then tick **Staff status** (not Superuser).
 
 ## Static storefront

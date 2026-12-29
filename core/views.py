@@ -10,10 +10,12 @@ from django.db.models import F, Q, Sum
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.middleware.csrf import get_token
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils._os import safe_join
 from django.views.decorators.http import require_POST
 from . import pages
+from . import storefront as store
 from .forms import CheckoutForm, ProductForm
 from .models import Order, OrderItem, Product
 
@@ -44,35 +46,39 @@ def media(request, path):
 
 def catalog(request):
     return JsonResponse({p.slug: {"name": p.name, "price": p.price, "regular": p.regular_price,
-                                  "stock": p.stock if p.active else 0, "image": p.image, "position": p.position}
+                                  "stock": p.stock if p.active else 0, "image": p.image}
                          for p in Product.objects.all()})
 
 
 def storefront(request, path=""):
+    # Without a static storefront there is no design to fill: use the plain templates
+    designed = (settings.FRONTEND_DIR / "shop/index.html").is_file()
     q = request.GET.get("s")
     if q is not None:
         found = Product.objects.filter(Q(name__icontains=q) | Q(category__icontains=q), active=True)
+        if designed:
+            return HttpResponse(store.search(q, found))
         return themed(request, "Search results", "search.html", {"products": found, "q": q})
     if any(part.startswith(".") for part in path.split("/")):
         raise Http404
     file = settings.FRONTEND_DIR / safe_join(str(settings.FRONTEND_DIR), path)
-    if file.is_dir():
-        if path and not path.endswith("/"):
-            return HttpResponseRedirect(request.path + "/")
-        file = file / "index.html"
     ext = file.suffix[1:].lower()
-    if not file.is_file() or ext not in WEB:
-        # Without a static storefront, the home and shop pages list the products
-        if path in ("", "shop/"):
-            return themed(request, "Shop", "search.html", {"products": Product.objects.filter(active=True)})
-        # Products added from the dashboard have no static page
-        if path.startswith("product/"):
-            p = get_object_or_404(Product, slug=path.split("/")[1], active=True)
-            return themed(request, p.name, "product.html", {"p": p})
-        raise Http404
-    if ext == "html":
+    if ext in ("", "html"):
+        if not ext and path and not path.endswith("/"):
+            return HttpResponseRedirect(request.path + "/")
+        if designed:
+            html = store.page(path)
+            if html is None:
+                raise Http404
+            if html:
+                return HttpResponse(html)
+        file = file if ext else file / "index.html"
+        if not file.is_file():
+            raise Http404
         html = file.read_text(encoding="utf-8")
-        return HttpResponse(html.replace("</body>", '<script src="/static/shop.js"></script></body>'))
+        return HttpResponse(html.replace("</body>", f'<script src="{static("shop.js")}"></script></body>'))
+    if ext not in WEB or not file.is_file():
+        raise Http404
     response = FileResponse(file.open("rb"), content_type=mimetypes.guess_type(file.name)[0])
     response["Cache-Control"] = "public, max-age=604800"
     return response

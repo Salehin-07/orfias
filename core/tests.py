@@ -40,6 +40,21 @@ class ShopTests(TestCase):
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertEqual(self.client.get("/README.md").status_code, 404)
 
+    def test_dynamic_storefront(self):
+        call_command("loaddata", "products", verbosity=0)
+        new = Product.objects.create(name="Brand New", slug="brand-new", category="Scarf", price=900, stock=1)
+        for url in ["/", "/shop/", "/product-category/scarf/", "/?s=brand", "/product/brand-new/"]:
+            self.assertContains(self.client.get(url), "Brand New")
+        Product.objects.filter(slug="aanya").update(name="Renamed One", price=1111, stock=0)
+        for url in ["/", "/shop/", "/product-category/sharee/", "/product/aanya/"]:
+            self.assertContains(self.client.get(url), "Renamed One")
+        self.assertContains(self.client.get("/product/aanya/"), "Out of stock")
+        self.assertContains(self.client.get("/product/%E0%A6%95%E0%A7%81%E0%A6%AE%E0%A7%81%E0%A6%A6-kumud/"), "in stock")
+        new.active = False
+        new.save()
+        self.assertNotContains(self.client.get("/shop/"), "Brand New")
+        self.assertEqual(self.client.get("/product/brand-new/").status_code, 404)
+
     def test_arrange(self):
         b = Product.objects.create(name="B", slug="b", price=1, stock=1)
         self.client.force_login(User.objects.create_user("s", password="x", is_staff=True))

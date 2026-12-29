@@ -305,7 +305,7 @@
   "fields": {
    "name": "কমল – Kamol",
    "slug": "kamol",
-   "category": "ON SALE",
+   "category": "Sharee",
    "price": 1250,
    "regular_price": 1750,
    "stock": 22,
@@ -380,7 +380,7 @@
   "fields": {
    "name": "কঙ্কণ – Kongkon",
    "slug": "kongkon",
-   "category": "ON SALE",
+   "category": "Sharee",
    "price": 1390,
    "regular_price": 1650,
    "stock": 2,
@@ -440,7 +440,7 @@
   "fields": {
    "name": "মালতী – Maloti",
    "slug": "maloti",
-   "category": "ON SALE",
+   "category": "Sharee",
    "price": 1490,
    "regular_price": 1780,
    "stock": 0,
@@ -710,7 +710,7 @@
   "fields": {
    "name": "রঞ্জনা – Ronjona",
    "slug": "ronjona",
-   "category": "ON SALE",
+   "category": "Sharee",
    "price": 1780,
    "regular_price": 2350,
    "stock": 5,
