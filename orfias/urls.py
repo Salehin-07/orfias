@@ -18,5 +18,6 @@ urlpatterns = [
     path("checkout/", views.checkout, name="checkout"),
     path("checkout/done/", views.success, name="success"),
     re_path(r"^media/(?P<path>.*)$", views.media),
-    re_path(r"^(?P<path>(?!static/).*)$", views.storefront),
+    # App prefixes are excluded so APPEND_SLASH can turn /admin into /admin/.
+    re_path(r"^(?P<path>(?!(?:static|admin|dashboard|checkout)(?:/|$)).*)$", views.storefront),
 ]

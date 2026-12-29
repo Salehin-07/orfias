@@ -50,6 +50,10 @@ class ShopTests(TestCase):
             call_command("bootstrap", stdout=StringIO(), stderr=StringIO())
         self.assertFalse(User.objects.filter(username="boss").exists())
 
+    def test_missing_trailing_slash_redirects(self):
+        for url in ["/admin", "/dashboard", "/dashboard/orders", "/checkout"]:
+            self.assertRedirects(self.client.get(url), url + "/", 301, fetch_redirect_response=False)
+
 
 @override_settings(GITHUB_STORAGE_REPO="o/r", GITHUB_STORAGE_TOKEN="t", GITHUB_STORAGE_BRANCH="main")
 class GitHubStorageTests(SimpleTestCase):
