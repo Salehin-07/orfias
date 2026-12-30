@@ -146,6 +146,8 @@ def home(active):
         if n == len(grids) - 1:  # the main grid also gets new products
             keep |= {s for s in by_slug if not has_page("product", s)}
         grid(ul, [p for s, p in by_slug.items() if s in keep], "")
+    heading = '<h1 class="screen-reader-text">অর্ফিয়াস – Hand block print sarees and shawls</h1>'
+    doc.select_one("main").insert(0, fragment(heading))
     return render(doc)
 
 

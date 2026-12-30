@@ -182,3 +182,32 @@ class DashboardFeatureTests(TestCase):
         self.client.force_login(self.staff)
         self.client.post("/dashboard/settings/", {"reset_colours": ""})
         self.assertEqual(SiteSettings.load().primary, "#8a1f2c")
+
+
+@override_settings(SITE_URL="https://shop.example")
+class SeoTests(TestCase):
+    def setUp(self):
+        call_command("loaddata", "products", verbosity=0)
+
+    def test_share_tags(self):
+        for path in ["/", "/shop/", "/contact/", "/product/bari/", "/product-category/shawl/"]:
+            page = BeautifulSoup(self.client.get(path).content, "html.parser")
+            for prop in ("og:url", "og:image", "og:title", "og:description"):
+                self.assertEqual(len(page.select(f'meta[property="{prop}"]')), 1, (path, prop))
+            self.assertEqual(page.select_one('link[rel="canonical"]')["href"], "https://shop.example" + path)
+            self.assertTrue(page.select_one('meta[property="og:image"]')["content"].startswith("https://shop.example/"))
+            for script in page.select('script[type="application/ld+json"]'):
+                json.loads(script.string)
+
+    def test_private_pages_sitemap_and_redirect(self):
+        for path in ["/cart/", "/checkout/", "/?s=bari"]:
+            self.assertContains(self.client.get(path), "noindex")
+        self.assertContains(self.client.get("/sitemap.xml"), "https://shop.example/product/bari/")
+        self.assertContains(self.client.get("/robots.txt"), "https://shop.example/sitemap.xml")
+        self.assertRedirects(self.client.get("/shop/index.html"), "/shop/", status_code=301)
+        self.assertEqual(self.client.get("/favicon.ico").status_code, 200)
+
+    def test_empty_social_links_are_hidden(self):
+        self.assertNotContains(self.client.get("/contact/"), "#of-")
+        SiteSettings.objects.create(pk=1, facebook="https://www.facebook.com/newpage/")
+        self.assertContains(self.client.get("/contact/"), "https://m.me/newpage")

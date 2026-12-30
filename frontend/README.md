@@ -1,11 +1,9 @@
-# diponty.com - static version
-Plain HTML, CSS and JS copy of the WordPress frontend (source: /home/diponty.com).
+# Storefront (static design)
 
-Run: `python3 -m http.server 8000` in this folder, then open http://localhost:8000
+Plain HTML, CSS and JS pages that Django fills from the database.
 
 - Pages are `*/index.html`; assets are local under `wp-content/`, `wp-includes/` and `assets/external/`.
-- Removed: tracking scripts, WordPress feed/API head links, mirror comments, "Page Not Found" copies.
-- Not working without a backend: add to cart, cart, checkout, product search, forms.
-- Social links and the maps/embeds (if any) still point to their own sites.
-
-Brand name: অর্ফিয়াস (formerly দ্বীপন্তি / Diponty). Domain, e-mail, social handles, and file names are unchanged. The logo and favicon images were replaced with the অর্ফিয়াস artwork (source: /home/orfias-logo.zip).
+- Serve them through Django, not a plain file server: cart, search, social links and all SEO tags are added there.
+- Do not add `<meta>` SEO tags, canonical links, icons or JSON-LD to these files. `core/seo.py` creates them for every page.
+- Social links are the placeholders `#of-facebook`, `#of-instagram` and `#of-messenger`. They are filled from
+  Dashboard → Settings, and hidden while the setting is empty.

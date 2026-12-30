@@ -1,10 +1,12 @@
 from django.contrib import admin
 from django.contrib.auth.views import LogoutView
 from django.urls import path, re_path
-from core import views
+from core import seo, views
 
 urlpatterns = [
     path("healthz/", views.health),
+    path("robots.txt", seo.robots),
+    path("sitemap.xml", seo.sitemap),
     path("admin/", admin.site.urls),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("dashboard/login/", views.Login.as_view(), name="login"),

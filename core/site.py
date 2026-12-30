@@ -78,6 +78,20 @@ def styles(site):
     return f'<style id="of-theme">{"".join(css)}</style>'
 
 
+def social(html, site):
+    """Fill the social placeholders in the design; a link with no address set is removed."""
+    page = re.match(r"https?://(?:www\.)?facebook\.com/([\w.]+)/?$", site.facebook)
+    links = {"facebook": site.facebook, "instagram": site.instagram,
+             "messenger": f"https://m.me/{page[1]}" if page else site.facebook}
+    for name, url in links.items():
+        mark = f'href="#of-{name}"'
+        if url:
+            html = html.replace(mark, f'href="{escape(url)}"')
+        else:
+            html = re.sub(rf'(?:<li>\s*)?<a\b[^>]*{mark}[^>]*>.*?</a>(?:\s*</li>)?', "", html, flags=re.S)
+    return html
+
+
 def apply(html, site):
     html = recolour(html, site)
     if swaps(site):  # a new address for each palette, so browsers drop the cached stylesheets
@@ -88,9 +102,7 @@ def apply(html, site):
     for block, content in ((r'class="header-widget-region".*?<div class="textwidget">', f"<strong>{text}</strong>"),
                            (r'class="top-bar-left\s+widget_text">\s*<div class="textwidget">', escape(site.tagline))):
         html = re.sub(rf"({block}).*?(</div>)", lambda m: f"{m[1]}<p>{content}</p>{m[2]}", html, count=1, flags=re.S)
-    for name in ("facebook", "instagram"):
-        if url := getattr(site, name):
-            html = html.replace(default(name), escape(url))
+    html = social(html, site)
     charges = {default("delivery_inside"): site.delivery_inside, default("delivery_outside"): site.delivery_outside}
     html = re.sub(r'(class="dp-price"[^>]*>\s*৳)(\d+)', lambda m: f"{m[1]}{charges.get(int(m[2]), m[2])}", html)
     return html.replace("</head>", styles(site) + "</head>", 1)

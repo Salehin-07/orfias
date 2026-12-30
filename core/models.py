@@ -18,8 +18,8 @@ class SiteSettings(models.Model):
     delivery_inside = models.PositiveIntegerField("Delivery inside Dhaka (৳)", default=80)
     delivery_outside = models.PositiveIntegerField("Delivery outside Dhaka (৳)", default=150)
     free_delivery_over = models.PositiveIntegerField("Free delivery from (৳)", default=0, help_text="0 turns this off")
-    facebook = models.URLField(default="https://www.facebook.com/dipontybangladesh/", blank=True)
-    instagram = models.URLField(default="https://www.instagram.com/diponty.bd/", blank=True)
+    facebook = models.URLField(default="", blank=True)
+    instagram = models.URLField(default="", blank=True)
 
     primary = colour("Primary", "#8a1f2c")
     secondary = colour("Secondary (buttons, prices)", "#e3983c")

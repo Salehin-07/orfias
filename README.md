@@ -54,6 +54,19 @@ Free Render Postgres expires, so use a paid plan (or another `DATABASE_URL`) for
 - The Docker build (`optimize_images.py`) caps storefront photos at 1600px and adds WebP copies. Originals in the repo are untouched, so local development serves them as they are.
 - Text responses are gzipped, images below the fold load lazily (`core/speed.py`), and dashboard uploads are resized.
 
+## SEO and share previews
+`core/seo.py` gives every page its title, description, canonical link, Open Graph/Twitter tags and icons,
+adds product and store structured data, and serves `/robots.txt` and `/sitemap.xml`.
+Cart, checkout, dashboard and search pages are marked `noindex`.
+
+- Set `SITE_URL` (for example `https://example.com`) to your public address. Without it the address of each request is used.
+- The share image and icons are in `core/static/seo/`.
+- After deploying, add the site to Google Search Console and submit `/sitemap.xml`.
+- Messenger and Instagram remember old previews. Refresh a link with Meta's Sharing Debugger.
+
+## Social links
+Enter the Facebook and Instagram addresses in Dashboard → **Settings**. Until then their icons and Messenger buttons are hidden.
+
 ## Static storefront
 The site's pages and assets live in `frontend/` (override with `FRONTEND_DIR`). Django serves them and adds the cart script.
 

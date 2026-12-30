@@ -19,6 +19,8 @@ services:
         generateValue: true
       - key: DEBUG
         value: "0"
+      - key: SITE_URL
+        sync: false
       - key: ADMIN_USERNAME
         sync: false
       - key: ADMIN_PASSWORD
